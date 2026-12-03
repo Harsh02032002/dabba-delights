@@ -65,11 +65,12 @@ export default function UserLogin() {
     setIsLoading(true);
     try {
       const res: any = await verifyLoginOtp(identifier.trim(), otp.trim(), 'user');
-      if (res?.user?.role && res.user.role !== 'user') {
+      // Every seller is also a customer; only admin and rider accounts belong elsewhere
+      if (res?.user?.role && !['user', 'seller'].includes(res.user.role)) {
         logout('user');
         toast({
           title: 'Use the correct portal',
-          description: 'This account is for seller or admin. Open the matching login page.',
+          description: 'This account is for admin or delivery. Open the matching login page.',
           variant: 'destructive',
         });
         return;

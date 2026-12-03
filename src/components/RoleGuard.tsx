@@ -38,7 +38,9 @@ export function RoleGuard({ children, allowedRole }: RoleGuardProps) {
   }
 
   // STRICT: Even if logged in, verify the user has the correct role
-  if (roleUser && roleUser.role !== allowedRole && !(allowedRole === 'seller' && hasRoleToken) && !(allowedRole === 'admin' && hasRoleToken)) {
+  // A seller signed in to the customer portal is also a customer
+  const sellerAsCustomer = allowedRole === 'user' && roleUser?.role === 'seller';
+  if (roleUser && roleUser.role !== allowedRole && !sellerAsCustomer && !(allowedRole === 'seller' && hasRoleToken) && !(allowedRole === 'admin' && hasRoleToken)) {
     // Wrong role - redirect to their correct panel
     if (roleUser.role === 'seller') {
       return <Navigate to="/seller" replace />;
