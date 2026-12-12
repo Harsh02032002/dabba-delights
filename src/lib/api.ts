@@ -989,17 +989,17 @@ const authAPI = {
       authToken: null,
     }),
 
-  forgotPassword: (email: string) =>
+  forgotPassword: (identifier: string, role?: string) =>
     apiRequest("/auth/forgot-password", {
       method: "POST",
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ identifier, email: identifier, phone: identifier, role }),
       authToken: null,
     }),
 
-  resetPassword: (email: string, code: string, newPassword: string) =>
+  resetPassword: (identifier: string, code: string, newPassword: string, role?: string) =>
     apiRequest("/auth/reset-password", {
       method: "POST",
-      body: JSON.stringify({ email, code, newPassword }),
+      body: JSON.stringify({ identifier, email: identifier, phone: identifier, code, newPassword, role }),
       authToken: null,
     }),
 
