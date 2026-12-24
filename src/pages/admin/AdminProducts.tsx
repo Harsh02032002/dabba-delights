@@ -310,8 +310,14 @@ export default function AdminProducts() {
                     <div className="flex items-start justify-between gap-1 mb-1">
                       <h3 className="font-semibold text-sm line-clamp-1">{item.name}</h3>
                       <div className="text-right shrink-0">
-                        <span className="font-bold text-sm block">₹{item.discountPrice || item.sellingPrice}</span>
-                        {item.discountPrice && <span className="text-xs text-muted-foreground line-through block">₹{item.sellingPrice}</span>}
+                        {Number(item.discountPrice) > 0 && Number(item.discountPrice) < Number(item.sellingPrice) ? (
+                          <>
+                            <span className="font-bold text-sm block">₹{item.discountPrice}</span>
+                            <span className="text-xs text-muted-foreground line-through block">₹{item.sellingPrice}</span>
+                          </>
+                        ) : (
+                          <span className="font-bold text-sm block">₹{item.sellingPrice}</span>
+                        )}
                         {item.costPrice > 0 && <span className="text-xs text-orange-600">Cost: ₹{item.costPrice}</span>}
                       </div>
                     </div>
