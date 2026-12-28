@@ -47,11 +47,19 @@ export default function SellerRegister() {
       return await authAPI.sellerRegister(form);
     },
 
-    onSuccess: () => {
-      toast({
-        title: "Seller account created successfully!",
-        description: "Please verify your email to activate your seller account.",
-      });
+    onSuccess: (res: any) => {
+      if (res?.codeSent === false) {
+        toast({
+          title: "Account created, but no code was sent",
+          description: "We couldn't email your code. Use Resend Verification Code below to try again.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Seller account created successfully!",
+          description: "Please verify your email to activate your seller account.",
+        });
+      }
       navigate(`/verify-email?email=${encodeURIComponent(form.email)}&role=seller`);
     },
 
