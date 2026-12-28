@@ -313,7 +313,8 @@ export default function CheckoutPage() {
   const pdVal = Number(activeSubscription?.per_day_value) || 0;
 
   const potentialSubUsed = activeSubscription && remSub > 0 ? Math.min(orderGrandTotal, remSub) : 0;
-  const potentialDaysDeducted = pdVal > 0 && potentialSubUsed > 0 ? Math.ceil(potentialSubUsed / pdVal) : 0;
+  // The server takes one plan day per order, whatever its value
+  const potentialDaysDeducted = potentialSubUsed > 0 ? 1 : 0;
   const potentialRemainingDays = activeSubscription != null
     ? Math.max(0, (Number(activeSubscription.remaining_days) || 0) - potentialDaysDeducted)
     : 0;
@@ -417,7 +418,7 @@ export default function CheckoutPage() {
       const orderResponse = await userAPI.placeOrder(buildOrderPayload("subscription"));
       toast({
         title: "Order placed! 🎉",
-        description: `Paid fully from your subscription. ₹${subscriptionUsedPreview.toFixed(2)} deducted, ${daysDeductedPreview} days used.`
+        description: `Paid fully from your subscription. ₹${subscriptionUsedPreview.toFixed(2)} deducted, ${daysDeductedPreview} day used.`
       });
 
       // Generate invoice immediately
@@ -609,7 +610,7 @@ export default function CheckoutPage() {
                           : `₹${potentialSubUsed.toFixed(0)} from subscription + ₹${(orderGrandTotal - potentialSubUsed).toFixed(0)} to pay`}
                       </p>
                       <p className="text-xs text-muted-foreground mt-1">
-                        {potentialDaysDeducted} days will be deducted • {potentialRemainingDays} days remaining
+                        {potentialDaysDeducted} day will be deducted • {potentialRemainingDays} days remaining
                       </p>
                     </div>
                   </label>
@@ -784,7 +785,7 @@ export default function CheckoutPage() {
                     <span>₹{subscriptionUsedPreview.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between text-muted-foreground">
-                    <span>Days deducted (estimate)</span>
+                    <span>Days deducted</span>
                     <span>{daysDeductedPreview}</span>
                   </div>
                   <div className="flex justify-between font-medium text-foreground">
@@ -845,7 +846,7 @@ export default function CheckoutPage() {
               </Button>
 
               <p className="mt-4 text-center text-xs text-muted-foreground">
-                {paymentMethod === "subscription" ? `Using your subscription balance. ${potentialDaysDeducted} days will be deducted.`
+                {paymentMethod === "subscription" ? `Using your subscription balance. ${potentialDaysDeducted} day will be deducted.`
                   : paymentMethod === "wallet" ? "Instant payment from your wallet"
                     : paymentMethod === "cod" ? "Pay cash when your order is delivered"
                       : "Secure online payment via UPI / PhonePe"}

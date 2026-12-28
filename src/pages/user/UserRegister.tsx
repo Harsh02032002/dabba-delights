@@ -21,8 +21,16 @@ export default function UserRegister() {
 
   const mutation = useMutation({
     mutationFn: () => authAPI.userRegister(form),
-    onSuccess: () => {
-      toast({ title: "Registered successfully!", description: "Please verify your email to activate your account." });
+    onSuccess: (res: any) => {
+      if (res?.codeSent === false) {
+        toast({
+          title: "Account created, but no code was sent",
+          description: "We couldn't email your code. Use Resend Verification Code below to try again.",
+          variant: "destructive",
+        });
+      } else {
+        toast({ title: "Registered successfully!", description: "Please verify your email to activate your account." });
+      }
       navigate(`/verify-email?email=${encodeURIComponent(form.email)}&role=user`);
     },
     onError: (err: any) =>

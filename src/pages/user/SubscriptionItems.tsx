@@ -103,12 +103,24 @@ export default function SubscriptionItems() {
       return;
     }
 
+    // The backend checks the 12 km rule and works out the delivery fee from this point
+    let location: { type: "Point"; coordinates: [number, number] } | undefined;
+    try {
+      const saved = JSON.parse(localStorage.getItem("userLocationCoords") || "null");
+      if (saved?.lat && saved?.lng) location = { type: "Point", coordinates: [Number(saved.lng), Number(saved.lat)] };
+    } catch { /* no saved location */ }
+    if (!location) {
+      toast({ title: "Location needed", description: "Set your delivery location from the top bar, then try again.", variant: "destructive" });
+      return;
+    }
+
     try {
       setPlacingOrder(true);
       
       const res = await apiRequest("/subscriptions/place-order", {
         method: "POST",
         body: JSON.stringify({
+          sellerId: subscription.seller._id,
           items: [{
             menuItemId: selectedItem._id,
             name: selectedItem.name,
@@ -122,7 +134,8 @@ export default function SubscriptionItems() {
             city: deliveryAddress.city,
             state: deliveryAddress.state,
             pincode: deliveryAddress.pincode,
-            phone: deliveryAddress.phone
+            phone: deliveryAddress.phone,
+            location
           }
         })
       });
