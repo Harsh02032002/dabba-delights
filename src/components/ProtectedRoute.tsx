@@ -41,8 +41,9 @@ export function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) 
 
   // STRICT: Logged in but trying to access different role's panel
   // e.g., Seller trying to access /admin, or User trying to access /seller
-  // If logged in under dedicated role session, allow access
-  if (requiredRole && roleUser.role !== requiredRole && !(requiredRole === 'seller' && hasRoleToken) && !(requiredRole === 'admin' && hasRoleToken)) {
+  // A seller signed in to the customer portal is also allowed on user routes
+  const sellerAsCustomer = requiredRole === 'user' && roleUser.role === 'seller';
+  if (requiredRole && roleUser.role !== requiredRole && !sellerAsCustomer && !(requiredRole === 'seller' && hasRoleToken) && !(requiredRole === 'admin' && hasRoleToken)) {
     // Redirect to their correct dashboard
     if (roleUser.role === 'seller') {
       return <Navigate to="/seller" replace />;

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { authAPI } from '@/lib/api';
-import { Mail, Lock, ArrowLeft, Loader2, CheckCircle } from 'lucide-react';
+import { Mail, Phone, Lock, ArrowLeft, Loader2, CheckCircle } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 
 export default function ForgotPassword() {
@@ -26,10 +26,10 @@ export default function ForgotPassword() {
     setIsLoading(true);
 
     try {
-      await authAPI.forgotPassword(email);
+      await authAPI.forgotPassword(email.trim(), role);
       toast({
         title: 'Code sent!',
-        description: 'Check your email for the reset code',
+        description: 'Check your registered email for the reset code',
       });
       setStep('reset');
     } catch (error: any) {
@@ -67,7 +67,7 @@ export default function ForgotPassword() {
     setIsLoading(true);
 
     try {
-      await authAPI.resetPassword(email, code, newPassword);
+      await authAPI.resetPassword(email.trim(), code, newPassword, role);
       toast({
         title: 'Success!',
         description: 'Your password has been reset',
@@ -124,23 +124,27 @@ export default function ForgotPassword() {
                 {step === 'success' && 'Password Reset!'}
               </h1>
               <p className="text-muted-foreground">
-                {step === 'email' && "Enter your email and we'll send you a reset code"}
+                {step === 'email' && "Enter your email or phone number and we'll send you a reset code"}
                 {step === 'reset' && 'Enter the code from your email and your new password'}
                 {step === 'success' && 'Your password has been reset successfully'}
               </p>
             </div>
 
-            {/* Step 1: Email Form */}
+            {/* Step 1: Email / Phone Form */}
             {step === 'email' && (
               <form onSubmit={handleSendCode} className="space-y-5">
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
+                  <Label htmlFor="email">Email or Phone Number</Label>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                    {/^\d+$/.test(email.replace(/[\s+-]/g, '')) && email.length > 0 ? (
+                      <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                    ) : (
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                    )}
                     <Input
                       id="email"
-                      type="email"
-                      placeholder="Enter your email"
+                      type="text"
+                      placeholder="Enter your email or 10-digit phone number"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="pl-10 h-12"

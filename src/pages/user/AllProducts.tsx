@@ -182,7 +182,7 @@ export default function AllProducts() {
                         <span className="text-lg font-bold text-foreground">
                           ₹{getItemUnitPrice(item)}
                         </span>
-                        {item.discountPrice && item.sellingPrice && (
+                        {getItemUnitPrice(item) < (Number(item.sellingPrice) || 0) && (
                           <span className="text-sm text-muted-foreground line-through ml-2">
                             ₹{item.sellingPrice}
                           </span>

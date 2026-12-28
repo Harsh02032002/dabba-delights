@@ -274,7 +274,7 @@ export default function SubscriptionItems() {
                   
                   <div className="flex items-center justify-between">
                     <div>
-                      {item.discountPrice ? (
+                      {Number(item.discountPrice) > 0 && Number(item.discountPrice) < Number(item.sellingPrice) ? (
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-lg">₹{item.discountPrice}</span>
                           <span className="text-sm text-muted-foreground line-through">₹{item.sellingPrice}</span>

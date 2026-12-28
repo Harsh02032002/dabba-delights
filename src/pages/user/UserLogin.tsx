@@ -9,6 +9,7 @@ import { Eye, EyeOff, Mail, Phone, Lock, ArrowLeft, KeyRound, RefreshCw, Utensil
 import { toast } from '@/hooks/use-toast';
 
 export default function UserLogin() {
+  const [loginMethod, setLoginMethod] = useState<'email' | 'phone'>('email');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [loginMode, setLoginMode] = useState<'password' | 'otp'>('password');
@@ -20,10 +21,26 @@ export default function UserLogin() {
   const { sendLoginOtp, verifyLoginOtp, logout } = useAuth();
   const navigate = useNavigate();
 
+  const normalizePhoneInput = (value: string) => {
+    const digits = value.replace(/\D/g, '');
+    if (digits.length > 10 && digits.startsWith('91')) return digits.slice(-10);
+    if (digits.length > 10 && digits.startsWith('0')) return digits.slice(-10);
+    return digits.slice(0, 10);
+  };
+
   const handleRequestOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!identifier.trim()) {
-      toast({ title: 'Required', description: 'Please enter your Email or Phone Number', variant: 'destructive' });
+    const trimmed = identifier.trim();
+    if (!trimmed) {
+      toast({
+        title: 'Required',
+        description: loginMethod === 'phone' ? 'Please enter your 10-digit Phone Number' : 'Please enter your Email Address',
+        variant: 'destructive',
+      });
+      return;
+    }
+    if (loginMethod === 'phone' && trimmed.replace(/\D/g, '').length !== 10) {
+      toast({ title: 'Invalid Phone Number', description: 'Please enter a valid 10-digit mobile number', variant: 'destructive' });
       return;
     }
     if (loginMode === 'password' && !password) {
@@ -34,7 +51,7 @@ export default function UserLogin() {
     setIsLoading(true);
     try {
       const res: any = await sendLoginOtp(
-        identifier.trim(),
+        trimmed,
         loginMode === 'password' ? password : undefined,
         'user'
       );
@@ -45,7 +62,7 @@ export default function UserLogin() {
       setOtpStep(true);
       toast({
         title: 'OTP Sent!',
-        description: res?.message || '6-digit OTP has been sent to your Email & Phone number.',
+        description: res?.message || '6-digit OTP has been sent to your registered Email.',
       });
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : 'Could not send OTP';
@@ -135,12 +152,46 @@ export default function UserLogin() {
 
             {!otpStep ? (
               <>
+                {/* Login Identifier Method Toggle (Email vs Phone Number) */}
+                <div className="grid grid-cols-2 gap-2 p-1 bg-muted rounded-xl mb-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLoginMethod('email');
+                      setIdentifier('');
+                    }}
+                    className={`flex items-center justify-center gap-2 py-2 text-sm font-medium rounded-lg transition-all ${
+                      loginMethod === 'email'
+                        ? 'bg-background text-foreground shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    <Mail size={16} />
+                    Email
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLoginMethod('phone');
+                      setIdentifier('');
+                    }}
+                    className={`flex items-center justify-center gap-2 py-2 text-sm font-medium rounded-lg transition-all ${
+                      loginMethod === 'phone'
+                        ? 'bg-background text-foreground shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    <Phone size={16} />
+                    Phone Number
+                  </button>
+                </div>
+
                 {/* Login Mode Toggle */}
-                <div className="grid grid-cols-2 gap-2 p-1 bg-muted rounded-xl mb-6">
+                <div className="grid grid-cols-2 gap-2 p-1 bg-muted/60 rounded-xl mb-6">
                   <button
                     type="button"
                     onClick={() => setLoginMode('password')}
-                    className={`py-2 text-sm font-medium rounded-lg transition-all ${
+                    className={`py-1.5 text-xs font-medium rounded-lg transition-all ${
                       loginMode === 'password'
                         ? 'bg-background text-foreground shadow-sm'
                         : 'text-muted-foreground hover:text-foreground'
@@ -151,7 +202,7 @@ export default function UserLogin() {
                   <button
                     type="button"
                     onClick={() => setLoginMode('otp')}
-                    className={`py-2 text-sm font-medium rounded-lg transition-all ${
+                    className={`py-1.5 text-xs font-medium rounded-lg transition-all ${
                       loginMode === 'otp'
                         ? 'bg-background text-foreground shadow-sm'
                         : 'text-muted-foreground hover:text-foreground'
@@ -163,22 +214,42 @@ export default function UserLogin() {
 
                 <form onSubmit={handleRequestOtp} className="space-y-5">
                   <div className="space-y-2">
-                    <Label htmlFor="identifier">Email or Phone Number</Label>
+                    <Label htmlFor="identifier">
+                      {loginMethod === 'phone' ? 'Phone Number' : 'Email Address'}
+                    </Label>
                     <div className="relative">
-                      {/^\d+$/.test(identifier.replace(/\+/g, '')) && identifier.length > 0 ? (
-                        <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                      {loginMethod === 'phone' ? (
+                        <>
+                          <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5 text-muted-foreground border-r border-border pr-2">
+                            <Phone size={16} />
+                            <span className="text-sm font-medium text-foreground">+91</span>
+                          </div>
+                          <Input
+                            id="identifier"
+                            type="tel"
+                            inputMode="numeric"
+                            maxLength={10}
+                            placeholder="Enter 10-digit mobile number"
+                            value={identifier}
+                            onChange={(e) => setIdentifier(normalizePhoneInput(e.target.value))}
+                            className="pl-[4.75rem] h-12"
+                            required
+                          />
+                        </>
                       ) : (
-                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                        <>
+                          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                          <Input
+                            id="identifier"
+                            type="text"
+                            placeholder="Enter your email address"
+                            value={identifier}
+                            onChange={(e) => setIdentifier(e.target.value)}
+                            className="pl-10 h-12"
+                            required
+                          />
+                        </>
                       )}
-                      <Input
-                        id="identifier"
-                        type="text"
-                        placeholder="Enter Email or 10-digit Phone Number"
-                        value={identifier}
-                        onChange={(e) => setIdentifier(e.target.value)}
-                        className="pl-10 h-12"
-                        required
-                      />
                     </div>
                   </div>
 
