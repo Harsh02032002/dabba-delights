@@ -284,6 +284,8 @@ export default function SellerProfile() {
                   <select value={formData.type || ''} onChange={(e) => handleChange('type', e.target.value)} className="w-full px-3 py-2 rounded-lg border border-border bg-background">
                     <option value="home_chef">Home Chef</option>
                     <option value="restaurant">Restaurant</option>
+                    <option value="cloud_kitchen">Cloud Kitchen</option>
+                    <option value="catering">Catering</option>
                   </select>
                 </div>
               </div>
