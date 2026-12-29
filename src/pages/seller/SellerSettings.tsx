@@ -227,6 +227,8 @@ export default function SellerSettings() {
                   >
                     <option value="home_chef">Home Chef</option>
                     <option value="restaurant">Restaurant</option>
+                    <option value="cloud_kitchen">Cloud Kitchen</option>
+                    <option value="catering">Catering</option>
                   </select>
                 </div>
               </div>
