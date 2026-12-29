@@ -1,6 +1,14 @@
 import { cn } from '@/lib/utils';
 import { SellerType } from '@/types';
-import { Home, Store } from 'lucide-react';
+import { ChefHat, Home, Store, Utensils } from 'lucide-react';
+
+const SELLER_BADGES: Record<string, { label: string; icon: typeof Home }> = {
+  home_chef: { label: 'Home-Cooked', icon: Home },
+  'home-chef': { label: 'Home-Cooked', icon: Home },
+  cloud_kitchen: { label: 'Cloud Kitchen', icon: ChefHat },
+  catering: { label: 'Catering', icon: Utensils },
+};
+const DEFAULT_SELLER_BADGE = { label: 'Restaurant', icon: Store };
 
 interface SellerBadgeProps {
   type: SellerType;
@@ -8,27 +16,18 @@ interface SellerBadgeProps {
 }
 
 export function SellerBadge({ type, className }: SellerBadgeProps) {
-  const isHomeChef = type === 'home_chef';
+  const { label, icon: Icon } = SELLER_BADGES[type] || DEFAULT_SELLER_BADGE;
 
   return (
     <div
       className={cn(
         'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium',
-        isHomeChef ? 'badge-home-cooked' : 'badge-restaurant',
+        Icon === Home ? 'badge-home-cooked' : 'badge-restaurant',
         className
       )}
     >
-      {isHomeChef ? (
-        <>
-          <Home size={12} />
-          <span>Home-Cooked</span>
-        </>
-      ) : (
-        <>
-          <Store size={12} />
-          <span>Restaurant</span>
-        </>
-      )}
+      <Icon size={12} />
+      <span>{label}</span>
     </div>
   );
 }
