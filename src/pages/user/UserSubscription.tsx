@@ -42,6 +42,7 @@ interface SubscriptionPlan {
   assigned_seller_id?: {
     _id: string;
     businessName: string;
+    type?: string;
   };
 }
 
@@ -595,7 +596,7 @@ export default function UserSubscription() {
                           <div className="flex-1 min-w-0">
                             <p className="text-xs font-bold text-gray-900 truncate">{plan.assigned_seller_id.businessName}</p>
                             <p className="text-[10px] text-orange-700 font-medium capitalize">
-                              Exclusive Plan by {plan.assigned_seller_id.type === 'restaurant' ? 'Restaurant' : 'Home Chef'}
+                              Exclusive Plan by {plan.assigned_seller_id.type === 'restaurant' ? 'Restaurant' : plan.assigned_seller_id.type === 'cloud_kitchen' ? 'Cloud Kitchen' : 'Home Chef'}
                             </p>
                           </div>
                         </div>
@@ -961,7 +962,7 @@ export default function UserSubscription() {
                         <div className="flex-1">
                           <p className="font-medium">{seller.businessName}</p>
                           <p className="text-sm text-muted-foreground capitalize">
-                            {seller.type === 'restaurant' ? 'Restaurant' : 'Home Chef'}
+                            {seller.type === 'restaurant' ? 'Restaurant' : seller.type === 'cloud_kitchen' ? 'Cloud Kitchen' : 'Home Chef'}
                           </p>
                         </div>
                         {selectedSeller === seller._id && (
