@@ -306,7 +306,7 @@ export default function UserSubscriptionPlans() {
                                   {chef.address?.city || "Location not specified"}
                                 </p>
                                 <Badge variant="outline" className="mt-1">
-                                  {chef.type === 'restaurant' ? 'Restaurant' : 'Home Chef'}
+                                  {chef.type === 'restaurant' ? 'Restaurant' : chef.type === 'cloud_kitchen' ? 'Cloud Kitchen' : 'Home Chef'}
                                 </Badge>
                               </div>
                               <ChevronRight className="w-5 h-5 text-muted-foreground" />
